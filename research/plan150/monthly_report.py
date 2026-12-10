@@ -1,6 +1,6 @@
 """월 150만원 적립 포트폴리오 월간 점검 리포트.
 
-python research/plan150/monthly_report.py                      # 기본: 공격형
+python research/plan150/monthly_report.py                      # 기본: 섞기50/50 (2026-12~)
 python research/plan150/monthly_report.py --weights "나스닥100:0.5,코스피:0.25,필라델피아반도체:0.15,현금CD:0.1"
 출력: 콘솔 표 + <out>/report_<날짜>.md + <out>/history.csv (회차별 지표 누적)
 """
@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from metrics.dca import xirr  # noqa: E402
 
 PRESETS = {
+    "섞기50/50": {"나스닥100": .5, "배당다우존스": .5},
     "공격형": {"나스닥100": .5, "코스피": .25, "필라델피아반도체": .15, "현금CD": .1},
     "균형형": {"나스닥100": .4, "코스피": .25, "배당다우존스": .15, "금": .1, "현금CD": .1},
     "현재70/30": {"나스닥100": .7, "필라델피아반도체": .3},
@@ -47,7 +48,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", default="data/plan150/universe_krw.csv")
     p.add_argument("--out", default="data/plan150")
-    p.add_argument("--weights", default=None, help="'자산:비중,...' (기본 공격형)")
+    p.add_argument("--weights", default=None, help="'자산:비중,...' (기본 섞기50/50)")
     p.add_argument("--monthly", type=float, default=1_500_000)
     p.add_argument("--start", default="2014-07-16")
     a = p.parse_args()
@@ -64,6 +65,8 @@ def main():
         s = k[c].dropna(); s = s[s.diff().fillna(1) != 0]
         return s.index[-1].date() if len(s) else None
     lines += ["실제 기준일: " + " / ".join(f"{c} {last_real(c)}" for c in ["나스닥100", "필라델피아반도체", "코스피", "달러현금(환율)"] if c in k.columns), ""]
+    if "배당다우존스" in k.columns:
+        lines += ["배당다우존스는 SCHD 데이터가 없어 미국 배당 ETF DVY로 대신 계산한다.", ""]
     if skipped:
         lines += ["데이터 없음으로 제외: " + ", ".join(f"{n}({'·'.join(c)})" for n, c in skipped.items()), ""]
 

@@ -4,6 +4,7 @@
 소스:
   - 미국 ETF 수정종가: github.com/Johnbrick123/sp500-data 릴리스 prices.parquet (Yahoo, 평일 밤 갱신)
     (기존 sad-kitten/etf-eod 는 2026-11 접근 불가가 되어 교체. SCHD·BIL·INDA·IBIT 은 새 소스에 없어 제외)
+    (배당다우존스 열은 SCHD 대신 성격이 비슷한 미국 배당 ETF DVY 로 채운다. 2026-12 추가)
   - QQQ 1999~2019 수정종가: github.com/nateGeorge/simulate_leveraged_ETFs
   - 나스닥100 지수 2019~: github.com/Chief-rich/nasdaq100-data
   - 원/달러: github.com/datasets/exchange-rates (연준 H.10)
@@ -15,7 +16,7 @@ import pyarrow.parquet as pq
 
 RAW = "https://raw.githubusercontent.com"
 PRICES_URL = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
-TICK = {"S&P500": "VOO", "필라델피아반도체": "SOXX", "금": "GLD", "미국채7-10년": "IEF",
+TICK = {"S&P500": "VOO", "배당다우존스": "DVY", "필라델피아반도체": "SOXX", "금": "GLD", "미국채7-10년": "IEF",
         "미국채20년+": "TLT", "헬스케어": "XLV", "에너지": "XLE", "일본": "EWJ", "리츠": "VNQ"}
 
 
