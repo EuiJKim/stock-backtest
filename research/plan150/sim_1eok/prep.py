@@ -1,0 +1,16 @@
+import pyarrow.parquet as pq, pandas as pd, numpy as np
+t=pq.read_table("data/plan150_raw/prices.parquet",columns=["date","ticker","adj_close"],filters=[("ticker","in",["QQQ","DVY","SPY"])]).to_pandas()
+t["date"]=pd.to_datetime(t["date"])
+w=t.pivot_table(index="date",columns="ticker",values="adj_close",aggfunc="last").sort_index()
+u=pd.read_csv("data/plan150/universe_krw.csv",index_col=0,parse_dates=True)
+fx=u["달러현금(환율)"].ffill()
+w=w.join(fx.rename("fx"),how="left"); w["fx"]=w["fx"].ffill().bfill()
+m=w.resample("ME").last().dropna()
+krw=pd.DataFrame({c:m[c]*m["fx"] for c in ["QQQ","DVY","SPY"]})
+r=krw.pct_change().dropna()
+r["CASH"]=0.03/12
+r.to_csv("data/plan150/monthly_krw_qqq_dvy.csv")
+print(r.index[0].date(), r.index[-1].date(), len(r))
+ann=(1+r).prod()**(12/len(r))-1; vol=r.std()*np.sqrt(12)
+print(pd.DataFrame({"연수익":ann.round(3),"연변동성":vol.round(3)}))
+print(r[["QQQ","DVY","SPY"]].corr().round(2))
